@@ -1,5 +1,5 @@
 export type Cents = number;
-export type PaymentMethod = "cash" | "eftpos" | "alipay" | "wechat" | "unionpay";
+export type PaymentMethod = "cash" | "eftpos" | "alipay" | "wechat" | "unionpay" | "upi" | "card";
 export type OrderStatus = "open" | "sent_to_kitchen" | "served" | "paid" | "void";
 
 export interface MenuItem {
@@ -57,8 +57,11 @@ export interface OrderOptions {
 }
 
 export interface PosSettings {
+  country?: string;
+  currency?: string;
   gstRate: number;
   methodFees: Record<PaymentMethod, number>;
+  maxCashReceiptCents?: number;
 }
 
 export interface Settlement {
@@ -89,6 +92,8 @@ export interface DayClose {
 }
 
 export const DEFAULT_SETTINGS: PosSettings = {
+  country: "nz",
+  currency: "NZD",
   gstRate: 0.15,
   methodFees: {
     cash: 0,
@@ -96,10 +101,12 @@ export const DEFAULT_SETTINGS: PosSettings = {
     alipay: 0.02,
     wechat: 0.02,
     unionpay: 0.018,
+    upi: 0,
+    card: 0.018,
   },
 };
 
-export const PAYMENT_METHODS: PaymentMethod[] = ["cash", "eftpos", "alipay", "wechat", "unionpay"];
+export const PAYMENT_METHODS: PaymentMethod[] = ["cash", "eftpos", "alipay", "wechat", "unionpay", "upi", "card"];
 
 export function roundCents(value: number): Cents {
   return Math.round(value);
@@ -201,6 +208,9 @@ export class PosEngine {
     if (order.status === "void") throw new Error("cannot pay a void order");
     if (!PAYMENT_METHODS.includes(payment.method)) throw new Error("invalid payment method");
     if (!Number.isInteger(payment.amountCents) || payment.amountCents <= 0) throw new Error("payment must be a positive integer");
+    if (this.settings.maxCashReceiptCents !== undefined && payment.method === "cash" && payment.amountCents > this.settings.maxCashReceiptCents) {
+      throw new Error(`payment of ${payment.amountCents} exceeds statutory cash limit of ${this.settings.maxCashReceiptCents}`);
+    }
     if (order.payments.some((item) => item.id === payment.id)) throw new Error("duplicate payment id");
     order.payments.push({ ...payment });
     if (this.captured(order) >= order.totals.totalCents) order.status = "paid";
@@ -313,3 +323,5 @@ export class PosEngine {
 export function formatNZD(cents: Cents): string {
   return new Intl.NumberFormat("en-NZ", { style: "currency", currency: "NZD", minimumFractionDigits: 2 }).format(cents / 100);
 }
+
+export * from "./packs.js";

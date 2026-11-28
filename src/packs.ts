@@ -1,0 +1,79 @@
+import nzPack from "../packs/nz/rules.json" with { type: "json" };
+import inPack from "../packs/in/rules.json" with { type: "json" };
+import type { PaymentMethod, PosSettings } from "./pos.js";
+
+export type CountryCode = "nz" | "in";
+
+export interface CountryRule {
+  id: string;
+  decision: string;
+  rate?: number;
+  cgst_rate?: number;
+  sgst_rate?: number;
+  fee_rate?: number;
+  method?: string;
+  max_single_cash_receipt_paise?: number;
+  source_url: string;
+  checked_on: string;
+}
+
+export interface CountryPack {
+  country: CountryCode;
+  name: string;
+  currency: string;
+  rules: CountryRule[];
+}
+
+const PACKS: Record<string, CountryPack> = {
+  nz: nzPack as CountryPack,
+  in: inPack as CountryPack,
+};
+
+export function loadCountryPack(country: string): CountryPack {
+  const normalized = country.toLowerCase().trim();
+  const pack = PACKS[normalized];
+  if (!pack) {
+    throw new Error(`unsupported country pack: "${country}"`);
+  }
+  return pack;
+}
+
+export function getPosSettingsForCountry(country: string = "nz"): PosSettings {
+  const pack = loadCountryPack(country);
+  const gstRule = pack.rules.find((r) => r.decision === "goods_and_services_tax_rate" || r.decision === "restaurant_gst_rate");
+  const cashLimitRule = pack.rules.find((r) => r.decision === "cash_transaction_limit");
+
+  const methodFees: Record<PaymentMethod, number> = {
+    cash: 0,
+    eftpos: 0.015,
+    alipay: 0.02,
+    wechat: 0.02,
+    unionpay: 0.018,
+    upi: 0,
+    card: 0.018,
+  };
+
+  for (const rule of pack.rules) {
+    if (rule.decision === "payment_processor_fee" && rule.method && rule.fee_rate !== undefined) {
+      methodFees[rule.method as PaymentMethod] = rule.fee_rate;
+    }
+  }
+
+  return {
+    country: pack.country,
+    currency: pack.currency,
+    gstRate: gstRule?.rate ?? 0.15,
+    methodFees,
+    maxCashReceiptCents: cashLimitRule?.max_single_cash_receipt_paise,
+  };
+}
+
+export function formatCurrency(cents: number, country: string = "nz"): string {
+  const pack = loadCountryPack(country);
+  const locale = pack.country === "in" ? "en-IN" : "en-NZ";
+  return new Intl.NumberFormat(locale, {
+    style: "currency",
+    currency: pack.currency,
+    minimumFractionDigits: 2,
+  }).format(cents / 100);
+}

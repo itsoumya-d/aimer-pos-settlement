@@ -1,0 +1,39 @@
+{
+  "country": "in",
+  "name": "India",
+  "currency": "INR",
+  "rules": [
+    {
+      "id": "in-gst-restaurant-rate",
+      "decision": "restaurant_gst_rate",
+      "rate": 0.05,
+      "cgst_rate": 0.025,
+      "sgst_rate": 0.025,
+      "source_url": "https://cbic-gst.gov.in/gst-goods-services-rates.html",
+      "checked_on": "2026-11-28"
+    },
+    {
+      "id": "in-upi-zero-mdr",
+      "decision": "payment_processor_fee",
+      "method": "upi",
+      "fee_rate": 0.0,
+      "source_url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=11842",
+      "checked_on": "2026-11-28"
+    },
+    {
+      "id": "in-section-269st-cash-ceiling",
+      "decision": "cash_transaction_limit",
+      "max_single_cash_receipt_paise": 20000000,
+      "source_url": "https://incometaxindia.gov.in/pages/acts/income-tax-act.aspx",
+      "checked_on": "2026-11-28"
+    },
+    {
+      "id": "in-card-processing-fee",
+      "decision": "payment_processor_fee",
+      "method": "card",
+      "fee_rate": 0.018,
+      "source_url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=11842",
+      "checked_on": "2026-11-28"
+    }
+  ]
+}

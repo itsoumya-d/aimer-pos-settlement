@@ -1,0 +1,29 @@
+{
+  "sources": [
+    {
+      "country": "nz",
+      "url": "https://www.ird.govt.nz/gst",
+      "checked_on": "2026-11-28"
+    },
+    {
+      "country": "nz",
+      "url": "https://www.rbnz.govt.nz/financial-stability/payment-systems",
+      "checked_on": "2026-11-28"
+    },
+    {
+      "country": "in",
+      "url": "https://cbic-gst.gov.in/gst-goods-services-rates.html",
+      "checked_on": "2026-11-28"
+    },
+    {
+      "country": "in",
+      "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=11842",
+      "checked_on": "2026-11-28"
+    },
+    {
+      "country": "in",
+      "url": "https://incometaxindia.gov.in/pages/acts/income-tax-act.aspx",
+      "checked_on": "2026-11-28"
+    }
+  ]
+}
