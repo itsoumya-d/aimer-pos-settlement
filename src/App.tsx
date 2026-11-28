@@ -8,6 +8,8 @@ const methodLabel: Record<PaymentMethod, string> = {
   alipay: "Alipay",
   wechat: "WeChat Pay",
   unionpay: "UnionPay",
+  upi: "UPI",
+  card: "Debit/Credit Card",
 };
 
 export function App() {

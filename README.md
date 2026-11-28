@@ -76,6 +76,20 @@ From Aimer's public site:
 - Radius: `8px`
 - Spacing unit: `8px`
 
+## Supported Jurisdictions & Country Packs
+
+Rules as of 2026-11-28. Every statutory rule is kept as data with verified official source links:
+
+| Jurisdiction | Code | Currency | Restaurant GST | Payment Processing Fees | Cash Ceiling | Official Regulatory Authority |
+|:---|:---|:---|:---|:---|:---|:---|
+| New Zealand | `nz` (default) | NZD | 15.0% GST | EFTPOS 1.5%, Alipay 2.0% | N/A | [Inland Revenue Department](https://www.ird.govt.nz/gst) |
+| India | `in` | INR | 5.0% GST (2.5% CGST + 2.5% SGST) | UPI 0.0% MDR, Card 1.8% | ₹2,00,000 / bill (Sec 269ST) | [CBIC](https://cbic-gst.gov.in/gst-goods-services-rates.html) / [RBI](https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=11842) |
+
+Not covered yet:
+- Australia (`au`), United Kingdom (`gb`), and United States (`us`) state-level sales tax variations.
+
+Not legal or tax advice - check the official source.
+
 ## CI
 
 ```bash
