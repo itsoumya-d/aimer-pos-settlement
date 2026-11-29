@@ -93,4 +93,72 @@ describe("Country packs and jurisdiction rules", () => {
     const formatted = formatCurrency(125_050, "in");
     expect(formatted).toContain("1,250.50");
   });
+
+  it("test_us_restaurant_sales_tax_calculation: applies 8.25% benchmark sales tax", () => {
+    // Official source: https://www.cdtfa.ca.gov/taxes-and-fees/rates.aspx
+    const usSettings = getPosSettingsForCountry("us");
+    expect(usSettings.country).toBe("us");
+    expect(usSettings.currency).toBe("USD");
+    expect(usSettings.gstRate).toBe(0.0825);
+
+    const totals = calculateTotals(
+      [{ sku: "burger", name: "Classic Burger", quantity: 1, unitPriceCents: 5_000, lineTotalCents: 5_000 }],
+      {},
+      usSettings,
+    );
+
+    // 5,000 cents ($50.00) * 0.0825 = 412.5 -> 413 cents ($4.13) sales tax
+    expect(totals.taxableCents).toBe(5_000);
+    expect(totals.gstCents).toBe(413);
+    expect(totals.totalCents).toBe(5_413);
+  });
+
+  it("test_us_irs_cash_ceiling_enforcement: enforces $10,000 reporting threshold under IRS Form 8300", () => {
+    // Official source: https://www.irs.gov/businesses/small-businesses-self-employed/form-8300-and-reporting-cash-payments-of-over-10000
+    const usSettings = getPosSettingsForCountry("us");
+    expect(usSettings.maxCashReceiptCents).toBe(1_000_000); // $10,000 in cents
+
+    const cateringMenu: MenuItem[] = [{ sku: "wedding", name: "Wedding Catering Package", priceCents: 1_500_000 }];
+    const engine = new PosEngine(cateringMenu, { wedding: 2 }, usSettings);
+
+    const order = engine.createOrder([{ sku: "wedding", quantity: 1 }]);
+    engine.sendToKitchen(order.id);
+    engine.serve(order.id);
+
+    // Cash payment exceeding 1,000,000 cents ($10,000) throws
+    expect(() => {
+      engine.addPayment(order.id, { id: "pay-cash-irs-limit", method: "cash", amountCents: 1_000_100 });
+    }).toThrow(/statutory cash limit/);
+
+    // Payment at or below $10,000 succeeds
+    expect(() => {
+      engine.addPayment(order.id, { id: "pay-cash-legal-us", method: "cash", amountCents: 1_000_000 });
+    }).not.toThrow();
+  });
+
+  it("test_us_card_processor_fee_settlement: applies 2.2% card fee under Federal Reserve Reg II", () => {
+    // Official source: https://www.federalreserve.gov/paymentsystems/regii-about.htm
+    const usSettings = getPosSettingsForCountry("us");
+    expect(usSettings.methodFees.card).toBe(0.022);
+
+    const engine = new PosEngine(sampleMenu, { thali: 5 }, usSettings);
+    const order = engine.createOrder([{ sku: "thali", quantity: 1 }]);
+    engine.sendToKitchen(order.id);
+    engine.serve(order.id);
+
+    // Payment with card
+    engine.addPayment(order.id, { id: "pay-card-us", method: "card", amountCents: order.totals.totalCents });
+    const settlement = engine.settlement(order.id);
+
+    // Processor fee: totalCents * 0.022
+    const expectedFee = Math.round(order.totals.totalCents * 0.022);
+    expect(settlement.processorFeesCents).toBe(expectedFee);
+    expect(settlement.netSettlementCents).toBe(order.totals.totalCents - expectedFee);
+    expect(settlement.outstandingCents).toBe(0);
+  });
+
+  it("test_us_currency_formatting: formats cents into USD currency string", () => {
+    const formatted = formatCurrency(5_413, "us");
+    expect(formatted).toBe("$54.13");
+  });
 });
