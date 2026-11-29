@@ -1,8 +1,9 @@
 import nzPack from "../packs/nz/rules.json" with { type: "json" };
 import inPack from "../packs/in/rules.json" with { type: "json" };
+import usPack from "../packs/us/rules.json" with { type: "json" };
 import type { PaymentMethod, PosSettings } from "./pos.js";
 
-export type CountryCode = "nz" | "in";
+export type CountryCode = "nz" | "in" | "us";
 
 export interface CountryRule {
   id: string;
@@ -13,6 +14,7 @@ export interface CountryRule {
   fee_rate?: number;
   method?: string;
   max_single_cash_receipt_paise?: number;
+  max_single_cash_receipt_cents?: number;
   source_url: string;
   checked_on: string;
 }
@@ -27,6 +29,7 @@ export interface CountryPack {
 const PACKS: Record<string, CountryPack> = {
   nz: nzPack as CountryPack,
   in: inPack as CountryPack,
+  us: usPack as CountryPack,
 };
 
 export function loadCountryPack(country: string): CountryPack {
@@ -59,18 +62,20 @@ export function getPosSettingsForCountry(country: string = "nz"): PosSettings {
     }
   }
 
+  const maxCashLimit = cashLimitRule?.max_single_cash_receipt_cents ?? cashLimitRule?.max_single_cash_receipt_paise;
+
   return {
     country: pack.country,
     currency: pack.currency,
     gstRate: gstRule?.rate ?? 0.15,
     methodFees,
-    maxCashReceiptCents: cashLimitRule?.max_single_cash_receipt_paise,
+    maxCashReceiptCents: maxCashLimit,
   };
 }
 
 export function formatCurrency(cents: number, country: string = "nz"): string {
   const pack = loadCountryPack(country);
-  const locale = pack.country === "in" ? "en-IN" : "en-NZ";
+  const locale = pack.country === "in" ? "en-IN" : pack.country === "us" ? "en-US" : "en-NZ";
   return new Intl.NumberFormat(locale, {
     style: "currency",
     currency: pack.currency,

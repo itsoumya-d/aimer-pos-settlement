@@ -24,6 +24,21 @@
       "country": "in",
       "url": "https://incometaxindia.gov.in/pages/acts/income-tax-act.aspx",
       "checked_on": "2026-11-28"
+    },
+    {
+      "country": "us",
+      "url": "https://www.cdtfa.ca.gov/taxes-and-fees/rates.aspx",
+      "checked_on": "2026-11-29"
+    },
+    {
+      "country": "us",
+      "url": "https://www.irs.gov/businesses/small-businesses-self-employed/form-8300-and-reporting-cash-payments-of-over-10000",
+      "checked_on": "2026-11-29"
+    },
+    {
+      "country": "us",
+      "url": "https://www.federalreserve.gov/paymentsystems/regii-about.htm",
+      "checked_on": "2026-11-29"
     }
   ]
 }
