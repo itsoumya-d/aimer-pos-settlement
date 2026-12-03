@@ -4,6 +4,7 @@ import {
   calculateTotals,
   formatCurrency,
   getPosSettingsForCountry,
+  isSimplifiedTaxInvoiceEligible,
   loadCountryPack,
   type MenuItem,
 } from "../src/pos.js";
@@ -160,5 +161,64 @@ describe("Country packs and jurisdiction rules", () => {
   it("test_us_currency_formatting: formats cents into USD currency string", () => {
     const formatted = formatCurrency(5_413, "us");
     expect(formatted).toBe("$54.13");
+  });
+
+  it("test_singapore_iras_9_percent_subtotal_worked_example: applies 9% GST per IRAS worked example", () => {
+    // Official source: https://www.iras.gov.sg/taxes/goods-services-tax-(gst)/basics-of-gst/current-gst-rates
+    // Worked example: https://www.iras.gov.sg/taxes/goods-services-tax-(gst)/basics-of-gst/invoicing-price-display-and-record-keeping/invoicing-customers
+    const sgSettings = getPosSettingsForCountry("sg");
+    expect(sgSettings.country).toBe("sg");
+    expect(sgSettings.currency).toBe("SGD");
+    expect(sgSettings.gstRate).toBe(0.09);
+
+    const totals = calculateTotals(
+      [{ sku: "pen", name: "Pen", quantity: 3, unitPriceCents: 128, lineTotalCents: 384 }],
+      {},
+      sgSettings,
+    );
+    expect(totals.taxableCents).toBe(384);
+    expect(totals.gstCents).toBe(35);
+    expect(totals.totalCents).toBe(419);
+  });
+
+  it("test_singapore_gst_on_service_charge: charges 9% GST on goods plus service charge", () => {
+    // Official source: https://www.iras.gov.sg/taxes/goods-services-tax-(gst)/basics-of-gst/invoicing-price-display-and-record-keeping/displaying-and-quoting-prices
+    const sgSettings = getPosSettingsForCountry("sg");
+    expect(sgSettings.gstOnServiceFee).toBe(true);
+
+    const totals = calculateTotals(
+      [{ sku: "meal", name: "Set Meal", quantity: 1, unitPriceCents: 10_000, lineTotalCents: 10_000 }],
+      { serviceFeeCents: 1_000 },
+      sgSettings,
+    );
+    expect(totals.gstCents).toBe(990);
+    expect(totals.totalCents).toBe(11_990);
+  });
+
+  it("test_singapore_simplified_tax_invoice_threshold: enforces S$1,000 inclusive GST ceiling", () => {
+    // Official source: https://www.iras.gov.sg/taxes/goods-services-tax-(gst)/basics-of-gst/invoicing-price-display-and-record-keeping/invoicing-customers
+    const sgSettings = getPosSettingsForCountry("sg");
+    expect(sgSettings.maxSimplifiedTaxInvoiceCents).toBe(100_000);
+    expect(isSimplifiedTaxInvoiceEligible(100_000, "sg")).toBe(true);
+    expect(isSimplifiedTaxInvoiceEligible(100_001, "sg")).toBe(false);
+    expect(() => isSimplifiedTaxInvoiceEligible(-1, "sg")).toThrow(/non-negative integer/);
+  });
+
+  it("test_singapore_currency_and_zero_outstanding_settlement: formats SGD and settles balanced close", () => {
+    // Official source: https://www.iras.gov.sg/taxes/goods-services-tax-(gst)/basics-of-gst/current-gst-rates
+    const formatted = formatCurrency(11_990, "sg");
+    expect(formatted).toContain("119.90");
+
+    const sgSettings = getPosSettingsForCountry("sg");
+    const engine = new PosEngine([{ sku: "laksa", name: "Laksa", priceCents: 2_000 }], { laksa: 5 }, sgSettings);
+    const order = engine.createOrder([{ sku: "laksa", quantity: 1 }], { serviceFeeCents: 200 });
+    engine.sendToKitchen(order.id);
+    engine.serve(order.id);
+    engine.addPayment(order.id, { id: "pay-sg-cash", method: "cash", amountCents: order.totals.totalCents });
+
+    const close = engine.closeDay(order.totals.totalCents);
+    expect(close.anomalies).toEqual([]);
+    expect(close.cashVarianceCents).toBe(0);
+    expect(order.totals.totalCents).toBe(2_398);
   });
 });
