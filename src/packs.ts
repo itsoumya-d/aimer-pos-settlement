@@ -1,9 +1,10 @@
 import nzPack from "../packs/nz/rules.json" with { type: "json" };
 import inPack from "../packs/in/rules.json" with { type: "json" };
 import usPack from "../packs/us/rules.json" with { type: "json" };
+import sgPack from "../packs/sg/rules.json" with { type: "json" };
 import type { PaymentMethod, PosSettings } from "./pos.js";
 
-export type CountryCode = "nz" | "in" | "us";
+export type CountryCode = "nz" | "in" | "us" | "sg";
 
 export interface CountryRule {
   id: string;
@@ -13,8 +14,10 @@ export interface CountryRule {
   sgst_rate?: number;
   fee_rate?: number;
   method?: string;
+  applies_to_service_fee?: boolean;
   max_single_cash_receipt_paise?: number;
   max_single_cash_receipt_cents?: number;
+  max_simplified_tax_invoice_cents?: number;
   source_url: string;
   checked_on: string;
 }
@@ -30,6 +33,7 @@ const PACKS: Record<string, CountryPack> = {
   nz: nzPack as CountryPack,
   in: inPack as CountryPack,
   us: usPack as CountryPack,
+  sg: sgPack as CountryPack,
 };
 
 export function loadCountryPack(country: string): CountryPack {
@@ -44,7 +48,9 @@ export function loadCountryPack(country: string): CountryPack {
 export function getPosSettingsForCountry(country: string = "nz"): PosSettings {
   const pack = loadCountryPack(country);
   const gstRule = pack.rules.find((r) => r.decision === "goods_and_services_tax_rate" || r.decision === "restaurant_gst_rate");
+  const serviceGstRule = pack.rules.find((r) => r.decision === "gst_includes_service_charge");
   const cashLimitRule = pack.rules.find((r) => r.decision === "cash_transaction_limit");
+  const simplifiedInvoiceRule = pack.rules.find((r) => r.decision === "simplified_tax_invoice_limit");
 
   const methodFees: Record<PaymentMethod, number> = {
     cash: 0,
@@ -70,12 +76,26 @@ export function getPosSettingsForCountry(country: string = "nz"): PosSettings {
     gstRate: gstRule?.rate ?? 0.15,
     methodFees,
     maxCashReceiptCents: maxCashLimit,
+    gstOnServiceFee: Boolean(serviceGstRule?.applies_to_service_fee),
+    maxSimplifiedTaxInvoiceCents: simplifiedInvoiceRule?.max_simplified_tax_invoice_cents,
   };
+}
+
+export function isSimplifiedTaxInvoiceEligible(totalCents: number, country: string = "nz"): boolean {
+  if (!Number.isInteger(totalCents) || totalCents < 0) {
+    throw new Error(`totalCents must be a non-negative integer: ${totalCents}`);
+  }
+  const settings = getPosSettingsForCountry(country);
+  if (settings.maxSimplifiedTaxInvoiceCents === undefined) {
+    return false;
+  }
+  return totalCents <= settings.maxSimplifiedTaxInvoiceCents;
 }
 
 export function formatCurrency(cents: number, country: string = "nz"): string {
   const pack = loadCountryPack(country);
-  const locale = pack.country === "in" ? "en-IN" : pack.country === "us" ? "en-US" : "en-NZ";
+  const locale =
+    pack.country === "in" ? "en-IN" : pack.country === "us" ? "en-US" : pack.country === "sg" ? "en-SG" : "en-NZ";
   return new Intl.NumberFormat(locale, {
     style: "currency",
     currency: pack.currency,

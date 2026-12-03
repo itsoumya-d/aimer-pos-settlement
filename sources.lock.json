@@ -39,6 +39,21 @@
       "country": "us",
       "url": "https://www.federalreserve.gov/paymentsystems/regii-about.htm",
       "checked_on": "2026-11-29"
+    },
+    {
+      "country": "sg",
+      "url": "https://www.iras.gov.sg/taxes/goods-services-tax-(gst)/basics-of-gst/current-gst-rates",
+      "checked_on": "2026-12-03"
+    },
+    {
+      "country": "sg",
+      "url": "https://www.iras.gov.sg/taxes/goods-services-tax-(gst)/basics-of-gst/invoicing-price-display-and-record-keeping/displaying-and-quoting-prices",
+      "checked_on": "2026-12-03"
+    },
+    {
+      "country": "sg",
+      "url": "https://www.iras.gov.sg/taxes/goods-services-tax-(gst)/basics-of-gst/invoicing-price-display-and-record-keeping/invoicing-customers",
+      "checked_on": "2026-12-03"
     }
   ]
 }

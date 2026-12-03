@@ -1,0 +1,28 @@
+{
+  "country": "sg",
+  "name": "Singapore",
+  "currency": "SGD",
+  "rules": [
+    {
+      "id": "sg-gst-standard-rate",
+      "decision": "goods_and_services_tax_rate",
+      "rate": 0.09,
+      "source_url": "https://www.iras.gov.sg/taxes/goods-services-tax-(gst)/basics-of-gst/current-gst-rates",
+      "checked_on": "2026-12-03"
+    },
+    {
+      "id": "sg-gst-includes-service-charge",
+      "decision": "gst_includes_service_charge",
+      "applies_to_service_fee": true,
+      "source_url": "https://www.iras.gov.sg/taxes/goods-services-tax-(gst)/basics-of-gst/invoicing-price-display-and-record-keeping/displaying-and-quoting-prices",
+      "checked_on": "2026-12-03"
+    },
+    {
+      "id": "sg-simplified-tax-invoice-limit",
+      "decision": "simplified_tax_invoice_limit",
+      "max_simplified_tax_invoice_cents": 100000,
+      "source_url": "https://www.iras.gov.sg/taxes/goods-services-tax-(gst)/basics-of-gst/invoicing-price-display-and-record-keeping/invoicing-customers",
+      "checked_on": "2026-12-03"
+    }
+  ]
+}

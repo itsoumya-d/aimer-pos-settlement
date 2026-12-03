@@ -62,6 +62,8 @@ export interface PosSettings {
   gstRate: number;
   methodFees: Record<PaymentMethod, number>;
   maxCashReceiptCents?: number;
+  gstOnServiceFee?: boolean;
+  maxSimplifiedTaxInvoiceCents?: number;
 }
 
 export interface Settlement {
@@ -120,9 +122,10 @@ export function calculateTotals(
   const subtotalCents = lines.reduce((sum, line) => sum + line.lineTotalCents, 0);
   const discountCents = Math.min(subtotalCents, Math.max(0, roundCents(options.discountCents ?? 0)));
   const taxableCents = subtotalCents - discountCents;
-  const gstCents = roundCents(taxableCents * settings.gstRate);
   const tipCents = Math.max(0, roundCents(options.tipCents ?? 0));
   const serviceFeeCents = Math.max(0, roundCents(options.serviceFeeCents ?? 0));
+  const gstBaseCents = settings.gstOnServiceFee ? taxableCents + serviceFeeCents : taxableCents;
+  const gstCents = roundCents(gstBaseCents * settings.gstRate);
   return {
     subtotalCents,
     discountCents,

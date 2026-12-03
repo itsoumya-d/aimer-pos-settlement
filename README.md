@@ -78,16 +78,18 @@ From Aimer's public site:
 
 ## Supported Jurisdictions & Country Packs
 
-Rules as of 2026-11-29. Every statutory rule is kept as data with verified official source links:
+Rules as of 2026-12-03. Every statutory rule is kept as data with verified official source links:
 
-| Jurisdiction | Code | Currency | Restaurant GST | Payment Processing Fees | Cash Ceiling | Official Regulatory Authority |
+| Jurisdiction | Code | Currency | Restaurant GST | Payment Processing Fees | Statutory Ceilings | Official Regulatory Authority |
 |:---|:---|:---|:---|:---|:---|:---|
 | New Zealand | `nz` (default) | NZD | 15.0% GST | EFTPOS 1.5%, Alipay 2.0% | N/A | [Inland Revenue Department](https://www.ird.govt.nz/gst) |
 | India | `in` | INR | 5.0% GST (2.5% CGST + 2.5% SGST) | UPI 0.0% MDR, Card 1.8% | ₹2,00,000 / bill (Sec 269ST) | [CBIC](https://cbic-gst.gov.in/gst-goods-services-rates.html) / [RBI](https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=11842) |
 | United States | `us` | USD | 8.25% Sales Tax | Card 2.2% | $10,000 / bill (IRS Form 8300) | [CDTFA](https://www.cdtfa.ca.gov/taxes-and-fees/rates.aspx) / [IRS](https://www.irs.gov/businesses/small-businesses-self-employed/form-8300-and-reporting-cash-payments-of-over-10000) / [Federal Reserve](https://www.federalreserve.gov/paymentsystems/regii-about.htm) |
+| Singapore | `sg` | SGD | 9.0% GST (applied to goods + service charge) | Acquirer-contracted (not fixed by statute) | S$1,000 simplified tax invoice (incl. GST) | [IRAS Current GST Rates](https://www.iras.gov.sg/taxes/goods-services-tax-(gst)/basics-of-gst/current-gst-rates) / [IRAS Invoicing](https://www.iras.gov.sg/taxes/goods-services-tax-(gst)/basics-of-gst/invoicing-price-display-and-record-keeping/invoicing-customers) |
 
 Not covered yet:
 - Australia (`au`) and United Kingdom (`gb`) state/regional VAT variations.
+- Singapore PayNow / NETS / card acquirer MDR schedules (not statutorily capped in MAS Payment Services Act) and SPF precious-metals cash-transaction reporting thresholds.
 
 Not legal or tax advice - check the official source.
 
