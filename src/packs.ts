@@ -2,9 +2,10 @@ import nzPack from "../packs/nz/rules.json" with { type: "json" };
 import inPack from "../packs/in/rules.json" with { type: "json" };
 import usPack from "../packs/us/rules.json" with { type: "json" };
 import sgPack from "../packs/sg/rules.json" with { type: "json" };
+import nlPack from "../packs/nl/rules.json" with { type: "json" };
 import type { PaymentMethod, PosSettings } from "./pos.js";
 
-export type CountryCode = "nz" | "in" | "us" | "sg";
+export type CountryCode = "nz" | "in" | "us" | "sg" | "nl";
 
 export interface CountryRule {
   id: string;
@@ -34,6 +35,15 @@ const PACKS: Record<string, CountryPack> = {
   in: inPack as CountryPack,
   us: usPack as CountryPack,
   sg: sgPack as CountryPack,
+  nl: nlPack as CountryPack,
+};
+
+const LOCALE_BY_COUNTRY: Record<CountryCode, string> = {
+  nz: "en-NZ",
+  in: "en-IN",
+  us: "en-US",
+  sg: "en-SG",
+  nl: "nl-NL",
 };
 
 export function loadCountryPack(country: string): CountryPack {
@@ -94,8 +104,7 @@ export function isSimplifiedTaxInvoiceEligible(totalCents: number, country: stri
 
 export function formatCurrency(cents: number, country: string = "nz"): string {
   const pack = loadCountryPack(country);
-  const locale =
-    pack.country === "in" ? "en-IN" : pack.country === "us" ? "en-US" : pack.country === "sg" ? "en-SG" : "en-NZ";
+  const locale = LOCALE_BY_COUNTRY[pack.country] ?? "en-NZ";
   return new Intl.NumberFormat(locale, {
     style: "currency",
     currency: pack.currency,

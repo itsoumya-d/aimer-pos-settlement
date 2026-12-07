@@ -1,0 +1,28 @@
+{
+  "country": "nl",
+  "name": "Netherlands",
+  "currency": "EUR",
+  "rules": [
+    {
+      "id": "nl-btw-restaurant-food",
+      "decision": "restaurant_gst_rate",
+      "rate": 0.09,
+      "source_url": "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/tarieven_en_vrijstellingen/goederen_9_btw/voedingsmiddelen",
+      "checked_on": "2026-12-07"
+    },
+    {
+      "id": "nl-vereenvoudigde-factuur-limit",
+      "decision": "simplified_tax_invoice_limit",
+      "max_simplified_tax_invoice_cents": 10000,
+      "source_url": "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/administratie_bijhouden/facturen_maken/factuureisen/aangepaste_regels_facturen/vereenvoudigde_factuur",
+      "checked_on": "2026-12-07"
+    },
+    {
+      "id": "nl-wwft-cash-ban-limit",
+      "decision": "cash_transaction_limit",
+      "max_single_cash_receipt_cents": 299999,
+      "source_url": "https://www.dfei.nl/toezicht-wwft/verbod-op-contante-betalingen-van-euro-3-000-of-meer",
+      "checked_on": "2026-12-07"
+    }
+  ]
+}
