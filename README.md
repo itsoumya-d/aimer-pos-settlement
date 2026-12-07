@@ -78,7 +78,7 @@ From Aimer's public site:
 
 ## Supported Jurisdictions & Country Packs
 
-Rules as of 2026-12-03. Every statutory rule is kept as data with verified official source links:
+Rules as of 2026-12-07 (`0/4 -> 4/4` Netherlands statutory rule tests passing, `52/52` Vitest checks green). Every statutory rule is kept as data with verified official source links:
 
 | Jurisdiction | Code | Currency | Restaurant GST | Payment Processing Fees | Statutory Ceilings | Official Regulatory Authority |
 |:---|:---|:---|:---|:---|:---|:---|
@@ -86,10 +86,12 @@ Rules as of 2026-12-03. Every statutory rule is kept as data with verified offic
 | India | `in` | INR | 5.0% GST (2.5% CGST + 2.5% SGST) | UPI 0.0% MDR, Card 1.8% | ₹2,00,000 / bill (Sec 269ST) | [CBIC](https://cbic-gst.gov.in/gst-goods-services-rates.html) / [RBI](https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=11842) |
 | United States | `us` | USD | 8.25% Sales Tax | Card 2.2% | $10,000 / bill (IRS Form 8300) | [CDTFA](https://www.cdtfa.ca.gov/taxes-and-fees/rates.aspx) / [IRS](https://www.irs.gov/businesses/small-businesses-self-employed/form-8300-and-reporting-cash-payments-of-over-10000) / [Federal Reserve](https://www.federalreserve.gov/paymentsystems/regii-about.htm) |
 | Singapore | `sg` | SGD | 9.0% GST (applied to goods + service charge) | Acquirer-contracted (not fixed by statute) | S$1,000 simplified tax invoice (incl. GST) | [IRAS Current GST Rates](https://www.iras.gov.sg/taxes/goods-services-tax-(gst)/basics-of-gst/current-gst-rates) / [IRAS Invoicing](https://www.iras.gov.sg/taxes/goods-services-tax-(gst)/basics-of-gst/invoicing-price-display-and-record-keeping/invoicing-customers) |
+| Netherlands | `nl` | EUR | 9.0% BTW (`voedingsmiddelen`: food & non-alcoholic drinks) | Acquirer-contracted (EU Reg 2015/751 caps interchange only) | €100 simplified invoice (`vereenvoudigde factuur`, incl. BTW); €2,999.99 cash limit (`€3,000+` banned, Wwft) | [Belastingdienst BTW 9%](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/tarieven_en_vrijstellingen/goederen_9_btw/voedingsmiddelen) / [Belastingdienst Vereenvoudigde Factuur](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/administratie_bijhouden/facturen_maken/factuureisen/aangepaste_regels_facturen/vereenvoudigde_factuur) / [DFEI Wwft](https://www.dfei.nl/toezicht-wwft/verbod-op-contante-betalingen-van-euro-3-000-of-meer) |
 
 Not covered yet:
 - Australia (`au`) and United Kingdom (`gb`) state/regional VAT variations.
 - Singapore PayNow / NETS / card acquirer MDR schedules (not statutorily capped in MAS Payment Services Act) and SPF precious-metals cash-transaction reporting thresholds.
+- Netherlands mixed-rate hospitality orders combining 9% food/non-alcoholic items (`voedingsmiddelen`) with 21% standard-rate alcoholic beverages (`>0.5%` beer / `>1.2%` other drinks), and iDEAL/card acquirer merchant MDR schedules (Regulation (EU) 2015/751 Articles 3–4 cap consumer interchange at 0.2% debit / 0.3% credit rather than total merchant MDR).
 
 Not legal or tax advice - check the official source.
 

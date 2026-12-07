@@ -221,4 +221,74 @@ describe("Country packs and jurisdiction rules", () => {
     expect(close.cashVarianceCents).toBe(0);
     expect(order.totals.totalCents).toBe(2_398);
   });
+
+  it("test_netherlands_restaurant_food_btw_calculation: applies 9% BTW on restaurant food and non-alcoholic drinks", () => {
+    // Official source: https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/tarieven_en_vrijstellingen/goederen_9_btw/voedingsmiddelen
+    const nlSettings = getPosSettingsForCountry("nl");
+    expect(nlSettings.country).toBe("nl");
+    expect(nlSettings.currency).toBe("EUR");
+    expect(nlSettings.gstRate).toBe(0.09);
+    expect(nlSettings.gstOnServiceFee).toBe(false);
+
+    const totals = calculateTotals(
+      [{ sku: "stamppot", name: "Stamppot & Koffie", quantity: 1, unitPriceCents: 2_500, lineTotalCents: 2_500 }],
+      { tipCents: 300 },
+      nlSettings,
+    );
+    expect(totals.taxableCents).toBe(2_500);
+    expect(totals.gstCents).toBe(225);
+    expect(totals.totalCents).toBe(3_025);
+  });
+
+  it("test_netherlands_simplified_invoice_threshold: enforces EUR 100 inclusive BTW ceiling", () => {
+    // Official source: https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/administratie_bijhouden/facturen_maken/factuureisen/aangepaste_regels_facturen/vereenvoudigde_factuur
+    const nlSettings = getPosSettingsForCountry("nl");
+    expect(nlSettings.maxSimplifiedTaxInvoiceCents).toBe(10_000);
+    expect(isSimplifiedTaxInvoiceEligible(10_000, "nl")).toBe(true);
+    expect(isSimplifiedTaxInvoiceEligible(10_001, "nl")).toBe(false);
+    expect(() => isSimplifiedTaxInvoiceEligible(-1, "nl")).toThrow(/non-negative integer/);
+  });
+
+  it("test_netherlands_wwft_cash_ceiling_enforcement: enforces Wwft EUR 3,000 statutory cash ban (max EUR 2,999.99)", () => {
+    // Official source: https://www.dfei.nl/toezicht-wwft/verbod-op-contante-betalingen-van-euro-3-000-of-meer
+    const nlSettings = getPosSettingsForCountry("nl");
+    expect(nlSettings.maxCashReceiptCents).toBe(299_999);
+
+    const cateringMenu: MenuItem[] = [{ sku: "banquet-nl", name: "Group Catering", priceCents: 300_000 }];
+    const engine = new PosEngine(cateringMenu, { "banquet-nl": 3 }, nlSettings);
+
+    const orderLegal = engine.createOrder([{ sku: "banquet-nl", quantity: 1 }]);
+    engine.sendToKitchen(orderLegal.id);
+    engine.serve(orderLegal.id);
+    expect(() => {
+      engine.addPayment(orderLegal.id, { id: "pay-nl-cash-max", method: "cash", amountCents: 299_999 });
+    }).not.toThrow();
+
+    const orderBlocked = engine.createOrder([{ sku: "banquet-nl", quantity: 1 }]);
+    engine.sendToKitchen(orderBlocked.id);
+    engine.serve(orderBlocked.id);
+    expect(() => {
+      engine.addPayment(orderBlocked.id, { id: "pay-nl-cash-banned", method: "cash", amountCents: 300_000 });
+    }).toThrow(/statutory cash limit/);
+  });
+
+  it("test_netherlands_currency_and_zero_outstanding_settlement: formats EUR in nl-NL and settles balanced close", () => {
+    // Official source: https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/tarieven_en_vrijstellingen/goederen_9_btw/voedingsmiddelen
+    const formatted = formatCurrency(11_990, "nl");
+    expect(formatted).toContain("€");
+    expect(formatted).toContain("119,90");
+
+    expect(() => loadCountryPack("")).toThrow(/unsupported country pack/);
+    const nlSettings = getPosSettingsForCountry(" NL ");
+    const engine = new PosEngine([{ sku: "kibbeling", name: "Kibbeling", priceCents: 1_000 }], { kibbeling: 5 }, nlSettings);
+    const order = engine.createOrder([{ sku: "kibbeling", quantity: 2 }]);
+    engine.sendToKitchen(order.id);
+    engine.serve(order.id);
+    engine.addPayment(order.id, { id: "pay-nl-cash", method: "cash", amountCents: order.totals.totalCents });
+
+    const close = engine.closeDay(order.totals.totalCents);
+    expect(close.anomalies).toEqual([]);
+    expect(close.cashVarianceCents).toBe(0);
+    expect(order.totals.totalCents).toBe(2_180);
+  });
 });
