@@ -291,4 +291,56 @@ describe("Country packs and jurisdiction rules", () => {
     expect(close.cashVarianceCents).toBe(0);
     expect(order.totals.totalCents).toBe(2_180);
   });
+
+  it("test_uk_restaurant_catering_vat_calculation: applies 20% standard-rate VAT per HMRC Notice 709/1", () => {
+    // Official source: https://www.gov.uk/guidance/catering-takeaway-food-and-vat-notice-7091
+    // Official source: https://www.gov.uk/vat-rates
+    const gbSettings = getPosSettingsForCountry("gb");
+    expect(gbSettings.country).toBe("gb");
+    expect(gbSettings.currency).toBe("GBP");
+    expect(gbSettings.gstRate).toBe(0.2);
+    expect(gbSettings.maxCashReceiptCents).toBeUndefined();
+
+    const totals = calculateTotals(
+      [{ sku: "fish-chips", name: "Fish & Chips (eat-in)", quantity: 2, unitPriceCents: 1_500, lineTotalCents: 3_000 }],
+      { tipCents: 300 },
+      gbSettings,
+    );
+    expect(totals.taxableCents).toBe(3_000);
+    expect(totals.gstCents).toBe(600);
+    expect(totals.totalCents).toBe(3_900);
+  });
+
+  it("test_uk_simplified_vat_invoice_threshold: enforces £250.00 incl. VAT ceiling per HMRC Notice 700/21", () => {
+    // Official source: https://www.gov.uk/guidance/record-keeping-for-vat-notice-70021
+    const gbSettings = getPosSettingsForCountry("gb");
+    expect(gbSettings.maxSimplifiedTaxInvoiceCents).toBe(25_000);
+    expect(isSimplifiedTaxInvoiceEligible(25_000, "gb")).toBe(true);
+    expect(isSimplifiedTaxInvoiceEligible(25_001, "gb")).toBe(false);
+    expect(() => isSimplifiedTaxInvoiceEligible(-1, "gb")).toThrow(/non-negative integer/);
+  });
+
+  it("test_uk_currency_formatting_and_balanced_settlement: formats GBP in en-GB and settles eat-in order", () => {
+    // Official source: https://www.gov.uk/vat-rates
+    const formatted = formatCurrency(3_900, "gb");
+    expect(formatted).toBe("£39.00");
+
+    const gbSettings = getPosSettingsForCountry(" GB ");
+    const engine = new PosEngine([{ sku: "sunday-roast", name: "Sunday Roast", priceCents: 2_500 }], { "sunday-roast": 5 }, gbSettings);
+    const order = engine.createOrder([{ sku: "sunday-roast", quantity: 1 }]);
+    engine.sendToKitchen(order.id);
+    engine.serve(order.id);
+    engine.addPayment(order.id, { id: "pay-gb-cash", method: "cash", amountCents: order.totals.totalCents });
+
+    const close = engine.closeDay(order.totals.totalCents);
+    expect(close.anomalies).toEqual([]);
+    expect(close.cashVarianceCents).toBe(0);
+    expect(order.totals.totalCents).toBe(3_000);
+  });
+
+  it("test_uk_default_unchanged_and_unknown_country_rejected: preserves nz default and errors clearly on unknown code", () => {
+    // Official source: https://www.gov.uk/vat-rates
+    expect(getPosSettingsForCountry().country).toBe("nz");
+    expect(() => loadCountryPack("zz")).toThrow(/unsupported country pack: "zz"/);
+  });
 });

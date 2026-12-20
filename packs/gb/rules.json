@@ -1,0 +1,28 @@
+{
+  "country": "gb",
+  "name": "United Kingdom",
+  "currency": "GBP",
+  "rules": [
+    {
+      "id": "gb-vat-restaurant-catering",
+      "decision": "restaurant_gst_rate",
+      "rate": 0.2,
+      "source_url": "https://www.gov.uk/guidance/catering-takeaway-food-and-vat-notice-7091",
+      "checked_on": "2026-12-20"
+    },
+    {
+      "id": "gb-vat-standard-rate",
+      "decision": "goods_and_services_tax_rate",
+      "rate": 0.2,
+      "source_url": "https://www.gov.uk/vat-rates",
+      "checked_on": "2026-12-20"
+    },
+    {
+      "id": "gb-vat-simplified-invoice-limit",
+      "decision": "simplified_tax_invoice_limit",
+      "max_simplified_tax_invoice_cents": 25000,
+      "source_url": "https://www.gov.uk/guidance/record-keeping-for-vat-notice-70021",
+      "checked_on": "2026-12-20"
+    }
+  ]
+}

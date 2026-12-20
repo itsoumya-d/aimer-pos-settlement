@@ -3,9 +3,10 @@ import inPack from "../packs/in/rules.json" with { type: "json" };
 import usPack from "../packs/us/rules.json" with { type: "json" };
 import sgPack from "../packs/sg/rules.json" with { type: "json" };
 import nlPack from "../packs/nl/rules.json" with { type: "json" };
+import gbPack from "../packs/gb/rules.json" with { type: "json" };
 import type { PaymentMethod, PosSettings } from "./pos.js";
 
-export type CountryCode = "nz" | "in" | "us" | "sg" | "nl";
+export type CountryCode = "nz" | "in" | "us" | "sg" | "nl" | "gb";
 
 export interface CountryRule {
   id: string;
@@ -36,6 +37,7 @@ const PACKS: Record<string, CountryPack> = {
   us: usPack as CountryPack,
   sg: sgPack as CountryPack,
   nl: nlPack as CountryPack,
+  gb: gbPack as CountryPack,
 };
 
 const LOCALE_BY_COUNTRY: Record<CountryCode, string> = {
@@ -44,6 +46,7 @@ const LOCALE_BY_COUNTRY: Record<CountryCode, string> = {
   us: "en-US",
   sg: "en-SG",
   nl: "nl-NL",
+  gb: "en-GB",
 };
 
 export function loadCountryPack(country: string): CountryPack {
