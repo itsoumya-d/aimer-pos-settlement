@@ -78,7 +78,7 @@ From Aimer's public site:
 
 ## Supported Jurisdictions & Country Packs
 
-Rules as of 2026-12-07 (`0/4 -> 4/4` Netherlands statutory rule tests passing, `52/52` Vitest checks green). Every statutory rule is kept as data with verified official source links:
+Rules as of 2026-12-20 (`0/4 -> 4/4` United Kingdom statutory rule tests passing, `56/56` Vitest checks green). Every statutory rule is kept as data with verified official source links:
 
 | Jurisdiction | Code | Currency | Restaurant GST | Payment Processing Fees | Statutory Ceilings | Official Regulatory Authority |
 |:---|:---|:---|:---|:---|:---|:---|
@@ -87,9 +87,11 @@ Rules as of 2026-12-07 (`0/4 -> 4/4` Netherlands statutory rule tests passing, `
 | United States | `us` | USD | 8.25% Sales Tax | Card 2.2% | $10,000 / bill (IRS Form 8300) | [CDTFA](https://www.cdtfa.ca.gov/taxes-and-fees/rates.aspx) / [IRS](https://www.irs.gov/businesses/small-businesses-self-employed/form-8300-and-reporting-cash-payments-of-over-10000) / [Federal Reserve](https://www.federalreserve.gov/paymentsystems/regii-about.htm) |
 | Singapore | `sg` | SGD | 9.0% GST (applied to goods + service charge) | Acquirer-contracted (not fixed by statute) | S$1,000 simplified tax invoice (incl. GST) | [IRAS Current GST Rates](https://www.iras.gov.sg/taxes/goods-services-tax-(gst)/basics-of-gst/current-gst-rates) / [IRAS Invoicing](https://www.iras.gov.sg/taxes/goods-services-tax-(gst)/basics-of-gst/invoicing-price-display-and-record-keeping/invoicing-customers) |
 | Netherlands | `nl` | EUR | 9.0% BTW (`voedingsmiddelen`: food & non-alcoholic drinks) | Acquirer-contracted (EU Reg 2015/751 caps interchange only) | €100 simplified invoice (`vereenvoudigde factuur`, incl. BTW); €2,999.99 cash limit (`€3,000+` banned, Wwft) | [Belastingdienst BTW 9%](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/tarieven_en_vrijstellingen/goederen_9_btw/voedingsmiddelen) / [Belastingdienst Vereenvoudigde Factuur](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/administratie_bijhouden/facturen_maken/factuureisen/aangepaste_regels_facturen/vereenvoudigde_factuur) / [DFEI Wwft](https://www.dfei.nl/toezicht-wwft/verbod-op-contante-betalingen-van-euro-3-000-of-meer) |
+| United Kingdom | `gb` | GBP | 20.0% VAT (standard rate on food/drink consumed on premises) | Acquirer-contracted (not fixed by HMRC) | £250.00 simplified VAT invoice (incl. VAT, Notice 700/21); HVD cash rule denominated in EUR (€10,000, see Not covered yet) | [GOV.UK VAT Rates](https://www.gov.uk/vat-rates) / [HMRC Notice 709/1](https://www.gov.uk/guidance/catering-takeaway-food-and-vat-notice-7091) / [HMRC Notice 700/21](https://www.gov.uk/guidance/record-keeping-for-vat-notice-70021) |
 
 Not covered yet:
-- Australia (`au`) and United Kingdom (`gb`) state/regional VAT variations.
+- Australia (`au`) state/regional GST variations.
+- United Kingdom zero-rated cold takeaway food vs standard-rated hot/on-premises catering splits, acquirer MDR fee schedules, and GBP conversion of HMRC's High Value Dealer cash-payment registration threshold (`€10,000` or equivalent under MLR 2017 — omitted rather than hard-coding an FX rate; see [GOV.UK HVD guidance](https://www.gov.uk/guidance/money-laundering-regulations-high-value-dealer-registration)).
 - Singapore PayNow / NETS / card acquirer MDR schedules (not statutorily capped in MAS Payment Services Act) and SPF precious-metals cash-transaction reporting thresholds.
 - Netherlands mixed-rate hospitality orders combining 9% food/non-alcoholic items (`voedingsmiddelen`) with 21% standard-rate alcoholic beverages (`>0.5%` beer / `>1.2%` other drinks), and iDEAL/card acquirer merchant MDR schedules (Regulation (EU) 2015/751 Articles 3–4 cap consumer interchange at 0.2% debit / 0.3% credit rather than total merchant MDR).
 

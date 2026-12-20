@@ -69,6 +69,26 @@
       "country": "nl",
       "url": "https://www.dfei.nl/toezicht-wwft/verbod-op-contante-betalingen-van-euro-3-000-of-meer",
       "checked_on": "2026-12-07"
+    },
+    {
+      "country": "gb",
+      "url": "https://www.gov.uk/guidance/catering-takeaway-food-and-vat-notice-7091",
+      "checked_on": "2026-12-20"
+    },
+    {
+      "country": "gb",
+      "url": "https://www.gov.uk/vat-rates",
+      "checked_on": "2026-12-20"
+    },
+    {
+      "country": "gb",
+      "url": "https://www.gov.uk/guidance/record-keeping-for-vat-notice-70021",
+      "checked_on": "2026-12-20"
+    },
+    {
+      "country": "gb",
+      "url": "https://www.gov.uk/guidance/money-laundering-regulations-high-value-dealer-registration",
+      "checked_on": "2026-12-20"
     }
   ]
 }
