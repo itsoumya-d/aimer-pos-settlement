@@ -1,0 +1,118 @@
+{
+  "unit": "issimplifiedtaxinvoiceeligible",
+  "source": "src/packs.ts:isSimplifiedTaxInvoiceEligible",
+  "cases": [
+    {
+      "name": "sg_below_limit",
+      "args": [
+        50000,
+        "sg"
+      ],
+      "expected": true
+    },
+    {
+      "name": "sg_above_limit",
+      "args": [
+        100001,
+        "sg"
+      ],
+      "expected": false
+    },
+    {
+      "name": "nl_below_limit",
+      "args": [
+        9999,
+        "nl"
+      ],
+      "expected": true
+    },
+    {
+      "name": "gb_at_limit",
+      "args": [
+        25000,
+        "gb"
+      ],
+      "expected": true
+    },
+    {
+      "name": "nz_no_limit_rule",
+      "args": [
+        1000,
+        "nz"
+      ],
+      "expected": false
+    },
+    {
+      "name": "us_no_limit_rule",
+      "args": [
+        500,
+        "us"
+      ],
+      "expected": false
+    },
+    {
+      "name": "in_no_limit_rule",
+      "args": [
+        1500,
+        "in"
+      ],
+      "expected": false
+    },
+    {
+      "name": "limit_sg_exact_boundary",
+      "args": [
+        100000,
+        "sg"
+      ],
+      "expected": true
+    },
+    {
+      "name": "limit_nl_over_by_one_cent",
+      "args": [
+        10001,
+        "nl"
+      ],
+      "expected": false
+    },
+    {
+      "name": "zero_cents_gb",
+      "args": [
+        0,
+        "gb"
+      ],
+      "expected": true
+    },
+    {
+      "name": "unicode_whitespace_sg",
+      "args": [
+        10000,
+        "  SG  "
+      ],
+      "expected": true
+    },
+    {
+      "name": "empty_country_error",
+      "args": [
+        1000,
+        "   "
+      ],
+      "error": "Error"
+    },
+    {
+      "name": "negative_total_cents",
+      "args": [
+        -1,
+        "sg"
+      ],
+      "error": "Error"
+    },
+    {
+      "name": "invalid_unsupported_country",
+      "args": [
+        1000,
+        "au"
+      ],
+      "error": "Error"
+    }
+  ]
+}
