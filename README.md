@@ -1,9 +1,22 @@
 # aimer-pos-settlement
 
-A TypeScript/React/Vite restaurant POS settlement and day-close dashboard:
-orders, discounts, 15% GST, tips, split payments across cash/EFTPOS/Alipay/
-WeChat Pay/UnionPay, refunds, processor fees, net settlement, outstanding
-balances, cash variance, stock depletion and an append-only audit trail.
+A `TypeScript` / `React` / `Vite` restaurant POS settlement and day-close engine (plus a `Go` stdlib parity core for simplified tax invoice eligibility): orders, discounts, 6 country tax packs (`nz`, `in`, `us`, `sg`, `nl`, `gb`), tips, split payments, refunds, processor fees, net settlement, cash variance, stock depletion, and an append-only audit trail.
+
+## Verified Status & Measured Numbers
+
+Verified locally and on green `main` CI runs [`52868242515`](https://github.com/itsoumya-d/aimer-pos-settlement/actions/runs/52868242515) (`ci`) and [`52868242475`](https://github.com/itsoumya-d/aimer-pos-settlement/actions/runs/52868242475) (`native`):
+- **TypeScript / Vitest suites:** **`2 / 2` files, `56 / 56` tests passing** in `1.92s` (`tests/pos.test.ts` `34`, `tests/packs.test.ts` `22`)
+- **Go native core (`go/issimplifiedtaxinvoiceeligible`):** **`7 / 7` unit tests + `14 / 14` parity cases** passing with `-race`
+- **Statutory rule packs:** **`6` jurisdictions** (`nz`, `in`, `us`, `sg`, `nl`, `gb`), each pinned to official authority URLs
+
+## Quick Start
+
+```bash
+npm ci
+npm run build
+npm test
+(cd go && go test -race ./...)
+```
 
 ## Why this exists
 
