@@ -104,3 +104,13 @@ npm ci
 npm run build
 npm test
 ```
+
+## Native core (Go)
+
+`go/issimplifiedtaxinvoiceeligible` is the Go version of `isSimplifiedTaxInvoiceEligible` in `src/packs.ts`. It checks whether an integer minor-unit invoice total is within a jurisdiction's simplified tax invoice ceiling using only the Go standard library.
+
+Why native: It runs without a Node runtime, uses `int64` minor units with zero file I/O, and returns typed errors for negative totals or unknown country codes.
+
+Run its tests: `cd go && go test -race ./...`
+
+Parity: the Go code and the original give the same answer on all 14 cases of `fixtures/issimplifiedtaxinvoiceeligible.json`, which `scripts/native_fixtures.mjs` writes by running the original.
